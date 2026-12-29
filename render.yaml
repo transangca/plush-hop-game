@@ -1,0 +1,39 @@
+# Render Blueprint — Backend thanh toán & quản trị Plush Hop
+# Free Web Service (không hết hạn) + kết nối DB Postgres miễn phí vĩnh viễn qua DB_URL (Neon).
+# Khi import Blueprint, Render sẽ yêu cầu nhập các biến sync: false (bao gồm DB_URL).
+databases: []
+
+services:
+  - type: web
+    name: plush-hop-backend
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: echo "No build required"
+    startCommand: node server/index.js
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: PORT
+        value: '10000'
+      - key: DB_URL
+        sync: false
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: GAME_ORIGIN
+        value: https://transangca.github.io
+      - key: ALLOWED_ORIGINS
+        value: https://transangca.github.io
+      - key: BANK_BIN
+        sync: false
+      - key: BANK_ACCOUNT
+        sync: false
+      - key: BANK_ACCOUNT_NAME
+        sync: false
+      - key: USDT_ADDRESS
+        sync: false

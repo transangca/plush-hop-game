@@ -23,16 +23,16 @@ export function securityHeaders(req, res) {
   }
 }
 
-export function checkRateLimit(key) {
+export async function checkRateLimit(key) {
   const now = Date.now()
-  const row = db.prepare('SELECT count, reset_at FROM rate_limits WHERE key = ?').get(key)
-  if (!row || row.reset_at <= now) {
-    db.prepare('INSERT INTO rate_limits (key, count, reset_at) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = 1, reset_at = excluded.reset_at')
+  const row = await db.prepare('SELECT count, reset_at FROM rate_limits WHERE key = ?').get(key)
+  if (!row || Number(row.reset_at) <= now) {
+    await db.prepare('INSERT INTO rate_limits (key, count, reset_at) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = 1, reset_at = excluded.reset_at')
       .run(key, now + config.rateLimitWindowMs)
     return true
   }
-  if (row.count >= config.rateLimitMax) return false
-  db.prepare('UPDATE rate_limits SET count = count + 1 WHERE key = ?').run(key)
+  if (Number(row.count) >= config.rateLimitMax) return false
+  await db.prepare('UPDATE rate_limits SET count = count + 1 WHERE key = ?').run(key)
   return true
 }
 
@@ -54,25 +54,25 @@ export function readSessionToken(req) {
   return ''
 }
 
-export function createSession(res, userId) {
+export async function createSession(res, userId) {
   const token = newToken()
   const maxAgeSec = config.sessionHours * 3600
-  db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
+  await db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
     .run(sha256(token), userId, Date.now() + maxAgeSec * 1000)
   res.setHeader('set-cookie', sessionCookie(token, maxAgeSec))
   return token
 }
 
-export function destroySession(req, res) {
+export async function destroySession(req, res) {
   const token = readSessionToken(req)
-  if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(token))
+  if (token) await db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(token))
   res.setHeader('set-cookie', clearSessionCookie())
 }
 
-export function auth(req) {
+export async function auth(req) {
   const token = readSessionToken(req)
   if (!token) return null
-  const row = db.prepare(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id
+  const row = await db.prepare(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id
                           WHERE s.token_hash = ? AND s.expires_at > ?`).get(sha256(token), Date.now())
   if (!row || row.disabled) return null
   return row
@@ -92,14 +92,14 @@ export function publicUser(u) {
   }
 }
 
-export function requireUser(req) {
-  const u = auth(req)
+export async function requireUser(req) {
+  const u = await auth(req)
   if (!u) throw new HttpError(401, 'Vui lòng đăng nhập', 'AUTH_REQUIRED')
   return u
 }
 
-export function requireAdmin(req) {
-  const u = requireUser(req)
+export async function requireAdmin(req) {
+  const u = await requireUser(req)
   if (u.role !== 'admin') throw new HttpError(403, 'Cần quyền quản trị viên', 'ADMIN_REQUIRED')
   return u
 }

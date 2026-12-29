@@ -2,13 +2,16 @@ import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import { config, ROOT } from './config.js'
+import { ensureAdmin, initSchema } from './db.js'
 import { initSettings } from './settings.js'
 import { HttpError } from './errors.js'
 import { json } from './response.js'
 import { securityHeaders, originAllowed, checkRateLimit } from './http.js'
 import { routes } from './api.js'
 
-initSettings()
+await initSchema()
+await ensureAdmin()
+await initSettings()
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -68,7 +71,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`)
     const pathname = decodeURIComponent(url.pathname)
     const ip = (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim() || req.socket.remoteAddress || 'local'
-    if (!checkRateLimit(req.method + ':' + ip)) throw new HttpError(429, 'Quá nhiều yêu cầu, thử lại sau')
+    if (!await checkRateLimit(req.method + ':' + ip)) throw new HttpError(429, 'Quá nhiều yêu cầu, thử lại sau')
 
     if (pathname.startsWith('/api/')) {
       const raw = req.method === 'POST' ? await readRaw(req) : ''
@@ -78,7 +81,7 @@ const server = http.createServer(async (req, res) => {
         if (!body || typeof body !== 'object' || Array.isArray(body)) body = {}
         body._raw = raw
       }
-      return routes(req, res, pathname, body)
+      return await routes(req, res, pathname, body)
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Không hỗ trợ phương thức này')
     return serveStatic(req, res, pathname)

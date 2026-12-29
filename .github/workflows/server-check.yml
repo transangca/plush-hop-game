@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Install dependencies
+        working-directory: server
+        run: npm install --no-audit --no-fund
       - name: Syntax check
         run: |
           for f in server/*.js; do node --check "$f"; done

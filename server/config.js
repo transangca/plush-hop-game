@@ -20,6 +20,12 @@ function boolEnv(name, fallback = false) {
 export const config = {
   port: intEnv('PORT', 8787, 1, 65535),
   dbPath: process.env.DB_PATH || path.join(here, 'data', 'plushhop.sqlite'),
+  dbUrl: process.env.DB_URL || '',
+  pg: (() => {
+    const u = process.env.DB_URL
+    if (!u || !u.includes('sslmode=')) return process.env.PGSSL === '0' ? false : { rejectUnauthorized: false }
+    return !/[?&]sslmode=disable(?:&|$)/.test(u)
+  })(),
 
   // Chỉ định nghĩa phí dịch vụ / mức phạt nạp sai lệch; KHÔNG dùng để ép nạp thêm.
   // Mỗi lượt chơi trừ đúng 1 lượt (PLAY_COST), không tăng dần khi thua.

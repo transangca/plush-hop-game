@@ -1,114 +1,208 @@
-// Kho dữ liệu SQLite dựa trên node:sqlite (có sẵn từ Node 22.5+), không cần package ngoài.
+// Lớp lưu trữ tương thích SQLite/PostgreSQL.
+// - Mặc định: node:sqlite (không cần cài gói) cho local/test.
+// - Khi có DB_URL (Render + Neon Free): dùng PostgreSQL miễn phí vĩnh viễn, bền qua mọi restart.
 import { DatabaseSync } from 'node:sqlite'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { config } from './config.js'
 
-fs.mkdirSync(path.dirname(config.dbPath), { recursive: true })
-const raw = new DatabaseSync(config.dbPath)
-raw.exec('PRAGMA journal_mode = WAL')
-raw.exec('PRAGMA foreign_keys = ON')
-raw.exec('PRAGMA busy_timeout = 5000')
+const isPg = !!config.dbUrl
 
-// Bọc API giống better-sqlite3 để phần còn lại của mã nguồn dùng chung.
+let pg = null
+let raw = null
+
+if (isPg) {
+  const { Client } = await import('pg')
+  pg = new Client({ connectionString: config.dbUrl, ssl: config.pg ? (config.pg === true ? { rejectUnauthorized: false } : config.pg) : false })
+  await pg.connect()
+} else {
+  fs.mkdirSync(path.dirname(config.dbPath), { recursive: true })
+  raw = new DatabaseSync(config.dbPath)
+  raw.exec('PRAGMA journal_mode = WAL')
+  raw.exec('PRAGMA foreign_keys = ON')
+}
+
 function wrap(stmt) {
   return {
-    run(...args) {
-      const info = stmt.run(...args.map(norm))
-      return { changes: Number(info.changes), lastInsertRowid: Number(info.lastInsertRowid) }
+    get(...args) {
+      const r = stmt.get(...args)
+      return r && Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v instanceof Uint8Array ? Buffer.from(v) : v]))
     },
-    get(...args) { return stmt.get(...args.map(norm)) ?? undefined },
-    all(...args) { return stmt.all(...args.map(norm)) },
+    all(...args) {
+      return stmt.all(...args).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v instanceof Uint8Array ? Buffer.from(v) : v])))
+    },
+    run(...args) {
+      const r = stmt.run(...args)
+      return { changes: Number(r.changes ?? 0), lastInsertRowid: r.lastInsertRowid }
+    },
   }
 }
-function norm(v) {
-  if (v === undefined) return null
-  if (typeof v === 'bigint') return Number(v)
-  return v
-}
+
 export const db = {
-  exec: sql => raw.exec(sql),
-  prepare(sql) { return wrap(raw.prepare(sql)) },
+  isPostgres: isPg,
+
+  exec(sql) {
+    if (isPg) return pg.query(sql)
+    return raw.exec(sql)
+  },
+
+  prepare(sql) {
+    if (isPg) {
+      const converted = sql.replace(/\?/g, (_, offset, str) => '$' + (str.slice(0, offset).match(/\?/g) || []).length + 1)
+      return {
+        get(...args) { return pg.query(converted, args).then(r => r.rows[0] || null) },
+        all(...args) { return pg.query(converted, args).then(r => r.rows) },
+        run(...args) { return pg.query(converted, args).then(r => ({ changes: r.rowCount, lastInsertRowid: null })) },
+      }
+    }
+    return wrap(raw.prepare(sql))
+  },
+
   transaction(fn) {
-    return (...args) => {
+    if (isPg) {
+      return (async () => {
+        await pg.query('BEGIN')
+        try {
+          const out = await fn()
+          await pg.query('COMMIT')
+          return out
+        } catch (err) {
+          await pg.query('ROLLBACK')
+          throw err
+        }
+      })()
+    }
+    return (() => {
       raw.exec('BEGIN IMMEDIATE')
       try {
-        const result = fn(...args)
+        const out = fn()
         raw.exec('COMMIT')
-        return result
+        return out
       } catch (err) {
         raw.exec('ROLLBACK')
         throw err
       }
-    }
+    })()
   },
-  close: () => raw.close(),
 }
 
-db.exec(`
+// Schema dùng chung cho cả SQLite và PostgreSQL (kiểu dữ liệu tương thích).
+const SCHEMA = raw ? `
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  username TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK(role IN ('player','admin')) DEFAULT 'player',
-  balance INTEGER NOT NULL DEFAULT 0 CHECK(balance >= 0),
-  total_spent INTEGER NOT NULL DEFAULT 0,
+  role TEXT NOT NULL DEFAULT 'player',
+  balance INTEGER NOT NULL DEFAULT 0,
   total_topup INTEGER NOT NULL DEFAULT 0,
+  total_spent INTEGER NOT NULL DEFAULT 0,
   play_count INTEGER NOT NULL DEFAULT 0,
-  must_change_password INTEGER NOT NULL DEFAULT 0,
   disabled INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  must_change_password INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
 );
-
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  expires_at INTEGER NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  expires_at INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
-
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS topups (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   code TEXT NOT NULL UNIQUE,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  method TEXT NOT NULL CHECK(method IN ('vietqr','usdt')),
-  amount INTEGER NOT NULL CHECK(amount > 0),
+  method TEXT NOT NULL,
+  amount INTEGER NOT NULL,
   usdt_amount REAL,
   tx_ref TEXT,
-  status TEXT NOT NULL CHECK(status IN ('pending','approved','rejected','expired')) DEFAULT 'pending',
-  note TEXT,
-  reviewed_by INTEGER REFERENCES users(id),
+  status TEXT NOT NULL DEFAULT 'pending',
+  reviewed_by INTEGER,
   reviewed_at TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  note TEXT,
+  created_at INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_topups_user ON topups(user_id, status);
-CREATE INDEX IF NOT EXISTS idx_topups_status ON topups(status, created_at);
-
 CREATE TABLE IF NOT EXISTS ledger (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   delta INTEGER NOT NULL,
   balance_after INTEGER NOT NULL,
-  kind TEXT NOT NULL CHECK(kind IN ('topup_vietqr','topup_usdt','play','admin_adjust')),
+  kind TEXT NOT NULL,
   ref_id INTEGER,
   note TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_ledger_user ON ledger(user_id, id DESC);
-
-CREATE TABLE IF NOT EXISTS settings (
-  key TEXT PRIMARY KEY,
-  value TEXT NOT NULL
-);
-
 CREATE TABLE IF NOT EXISTS rate_limits (
   key TEXT PRIMARY KEY,
   count INTEGER NOT NULL,
   reset_at INTEGER NOT NULL
 );
-`)
+` : `
+CREATE TABLE IF NOT EXISTS users (
+  id BIGSERIAL PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'player',
+  balance BIGINT NOT NULL DEFAULT 0,
+  total_topup BIGINT NOT NULL DEFAULT 0,
+  total_spent BIGINT NOT NULL DEFAULT 0,
+  play_count INTEGER NOT NULL DEFAULT 0,
+  disabled INTEGER NOT NULL DEFAULT 0,
+  must_change_password INTEGER NOT NULL DEFAULT 0,
+  created_at BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS topups (
+  id BIGSERIAL PRIMARY KEY,
+  code TEXT NOT NULL UNIQUE,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  method TEXT NOT NULL,
+  amount BIGINT NOT NULL,
+  usdt_amount DOUBLE PRECISION,
+  tx_ref TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  reviewed_by BIGINT,
+  reviewed_at TEXT,
+  note TEXT,
+  created_at BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ledger (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  delta BIGINT NOT NULL,
+  balance_after BIGINT NOT NULL,
+  kind TEXT NOT NULL,
+  ref_id BIGINT,
+  note TEXT,
+  created_at BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  reset_at BIGINT NOT NULL
+);
+`
+
+export async function initSchema() {
+  if (isPg) {
+    for (const stmt of SCHEMA.split(';').map(s => s.trim()).filter(Boolean)) {
+      await pg.query(stmt)
+    }
+  } else {
+    raw.exec(SCHEMA)
+  }
+}
 
 export function scryptHash(password, salt = crypto.randomBytes(16).toString('hex')) {
   const derived = crypto.scryptSync(password, salt, 64).toString('hex')
@@ -131,20 +225,22 @@ export function sha256(value) {
   return crypto.createHash('sha256').update(value).digest('hex')
 }
 
-export function getSetting(key, fallback = '') {
-  return db.prepare('SELECT value FROM settings WHERE key = ?').get(key)?.value ?? fallback
+export async function getSetting(key, fallback = '') {
+  const row = await db.prepare('SELECT value FROM settings WHERE key = ?').get(key)
+  return row?.value ?? fallback
 }
 
-export function setSetting(key, value) {
-  db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+export async function setSetting(key, value) {
+  await db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
     .run(key, String(value))
 }
 
 // Tạo admin lần đầu nếu chưa có; không bao giờ tự cấp quyền admin cho người chơi đăng ký.
-if (config.adminPassword) {
-  const existingAdmin = db.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").get()
+export async function ensureAdmin() {
+  if (!config.adminPassword) return
+  const existingAdmin = await db.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").get()
   if (!existingAdmin) {
-    db.prepare(`INSERT INTO users (username, password_hash, role, must_change_password)
-                VALUES (?, ?, 'admin', 0)`).run(config.adminUsername, scryptHash(config.adminPassword))
+    await db.prepare(`INSERT INTO users (username, password_hash, role, must_change_password, created_at)
+                VALUES (?, ?, 'admin', 0, ?)`).run(config.adminUsername, scryptHash(config.adminPassword), Date.now())
   }
 }
