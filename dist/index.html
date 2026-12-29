@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="author" content="Grant Jenkins" />
+<meta name="description" content="Nhảy vào Plush Hop, cuộc phiêu lưu arcade 3D xinh xắn với những chú thú bông đáng yêu, những pha băng qua đầy thử thách, chướng ngại vật di chuyển và niềm vui bất tận. Bạn đi được bao xa?">
+<meta name="theme-color" content="#3acdd5">
+<title>Plush Hop — Nhảy Thú Bông</title>
+<link rel="icon" id="plushIcon">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="meadow.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="M4 15 15 4l5 5L9 20l-6 1zM16 3l1-1q1-1 2 0l3 3q1 1 0 2l-1 1z"/></symbol>
+<symbol id="arrow" viewBox="0 0 32 32"><path fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" d="m12 6 10 10-10 10"/></symbol>
+<symbol id="play" viewBox="0 0 32 32"><path d="M6 6Q6 1 11 4L27 13Q32 16 27 19L11 28Q6 31 6 26Z"/></symbol>
+<symbol id="sound" viewBox="0 0 32 32"><path d="M3 11H8L15 5Q18 3 18 7V25Q18 29 15 27L8 21H3Q1 21 1 19V13Q1 11 3 11"/><path stroke="currentColor" stroke-linecap="round" stroke-width="3" fill="none" d="M22 11q4 5 0 10M26 6Q34 16 26 26"/></symbol>
+<symbol id="mute" viewBox="0 0 32 32"><path d="M3 11H8L15 5Q18 3 18 7V25Q18 29 15 27L8 21H3Q1 21 1 19V13Q1 11 3 11"/><path stroke="currentColor" stroke-linecap="round" stroke-width="3" fill="none" d="M22 12l8 8M22 20l8-8"/></symbol>
+<symbol id="expand" viewBox="0 0 32 32"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M5 12V5H12M20 5H27V12M27 20V27H20M12 27H5V20"/></symbol>
+<symbol id="contract" viewBox="0 0 32 32"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M12 5V12H5M27 12H20V5M20 27V20H27M5 20H12V27"/></symbol>
+<symbol id="trophy" viewBox="0 0 32 32"><g stroke="#a45819" stroke-width="2" stroke-linejoin="round" fill="#ffbd1b"><path d="M17 18Q30 17 30 6H25V10H26Q25 14 17 14M15 18Q2 17 2 6H7V10H6Q7 14 15 14"/><path d="M7 3H25Q25 18 18 20V25H23V29H9V25H14V20Q7 18 7 3Z"/></g><path fill="#fff9c8" d="M16 5L18 9L22 9L19 12L20 16L16 14L12 16L13 12L10 9L14 9Z"/></symbol>
+<symbol id="pause" viewBox="0 0 32 32"><rect x="6" y="4" width="8" height="24" rx="3"/><rect x="18" y="4" width="8" height="24" rx="3"/></symbol>
+</defs>
+</svg>
+<main id="game" class="home">
+<div id="landscape"></div>
+<canvas id="view" aria-label="Trò chơi 3D Plush Hop"></canvas>
+<div id="motes"></div>
+<header>
+<div class="stats">
+<button class="patch" id="playerBtn" aria-haspopup="dialog"><span class="avatar"></span><span id="playerName" dir="auto"></span><svg><use href="#arrow"/></svg></button>
+<div class="patch stat" title="Khoảng cách tốt nhất" aria-label="Khoảng cách tốt nhất"><svg><use href="#trophy"/></svg><span id="best">0</span></div>
+<div class="patch stat" title="Nút đã thu thập" aria-label="Nút đã thu thập"><i class="token"></i><span id="bank">0</span></div>
+</div>
+<nav>
+<button class="patch circle" id="audio" title="Tắt âm thanh" aria-label="Tắt âm thanh"><svg><use href="#sound"/></svg></button>
+<button class="patch circle" id="help" title="Cách chơi" aria-label="Cách chơi">?</button>
+<button class="patch circle" id="pauseBtn" title="Tạm dừng" aria-label="Tạm dừng" hidden><svg><use href="#pause"/></svg></button>
+<button class="patch" id="full" aria-label="Toàn màn hình" title="Toàn màn hình"><svg><use href="#expand"/></svg><span>Toàn màn hình</span></button>
+</nav>
+</header>
+<section id="picker" aria-label="Chọn thú bông của bạn">
+<h1><img alt="Plush Hop" draggable="false"></h1>
+<button id="prev" class="patch circle switch" aria-label="Thú bông trước"><svg><use href="#arrow"/></svg></button>
+<button id="next" class="patch circle switch" aria-label="Thú bông tiếp theo"><svg><use href="#arrow"/></svg></button>
+<div class="name"><div id="petName" aria-live="polite">Pip</div><div id="dots"></div></div>
+<div id="difficulty" class="patch" role="group" aria-label="Độ khó"></div>
+<button class="patch primary" id="start"><svg><use href="#play"/></svg>CHƠI</button>
+</section>
+<div id="hud" hidden>
+<div id="score">0</div>
+<div id="combo" hidden></div>
+<div id="toast" hidden></div>
+<div id="hint" class="patch"></div>
+</div>
+<div id="curtain" hidden>
+<section id="card" role="dialog" aria-modal="true" class="patch" aria-labelledby="title">
+<h2 id="title"></h2>
+<div id="info"></div>
+<button class="patch primary" id="accept"></button>
+<button class="patch secondary" id="homeBtn">Chọn thú bông</button>
+<button id="swap" aria-haspopup="dialog" hidden>Đổi người chơi</button>
+</section>
+</div>
+<dialog id="profiles" class="patch" aria-labelledby="profileTitle">
+<h2 id="profileTitle">Người chơi</h2>
+<button id="closeProfiles" aria-label="Đóng danh sách người chơi">×</button>
+<div id="playerList"></div>
+<button class="patch primary" id="addPlayer">+ Người chơi mới</button>
+<form id="playerForm" hidden>
+<label for="nameInput">Tên người chơi</label>
+<input id="nameInput" type="text" maxlength="18" dir="auto" placeholder="Nhập tên" autocomplete="off" aria-describedby="nameError">
+<div id="nameError" role="alert"></div>
+<button class="patch primary" id="savePlayer" type="submit">Tạo</button>
+<button class="patch secondary" id="cancelPlayer" type="button">Hủy</button>
+</form>
+<section id="deletePrompt" hidden>
+<bdi id="deleteName"></bdi>
+<p id="deleteWarning">Thao tác này sẽ xóa vĩnh viễn hồ sơ, cả 3 kỷ lục điểm cao, số nút đã thu thập và cài đặt.</p>
+<p id="lastPlayerNote" hidden>Người chơi 1 mới sẽ được tạo thay thế.</p>
+<div class="deleteActions">
+<button class="patch secondary" id="cancelDelete">Hủy</button>
+<button class="patch primary" id="confirmDelete" aria-describedby="deleteName deleteWarning">Xóa</button>
+</div>
+</section>
+<small id="storageNote"></small>
+</dialog>
+<template id="playerRow">
+<div class="playerRow">
+<button class="selectPlayer">
+<span class="avatar"></span>
+<span class="identity"><bdi></bdi><small></small></span>
+<span class="totals"><span><svg aria-label="Kỷ lục"><use href="#trophy"/></svg><span class="record"></span></span><span><i class="token" aria-label="Nút"></i><span class="balance"></span></span></span>
+</button>
+<div class="playerTools">
+<button class="rename"><svg><use href="#pencil"/></svg></button>
+<button class="deletePlayer"><svg><use href="#trash"/></svg></button>
+</div>
+</div>
+</template>
+</main>
+<script defer src="three.min.js"></script>
+<script defer src="logo.js"></script>
+<script defer src="felt.js"></script>
+<script defer src="knit.js"></script>
+<script defer src="fabric.js"></script>
+<script defer src="toys.js"></script>
+<script defer src="scenery.js"></script>
+<script defer src="run.js"></script>
+<script defer src="profiles.js"></script>
+<script defer src="script.js"></script>
+</body>
+</html>
