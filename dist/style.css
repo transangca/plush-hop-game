@@ -1,6 +1,6 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 [hidden]{display:none!important}
-:root{--ink:#562c1f;--cream:#fff4d5;--unit:min(1vh,1.8vw);font-family:Plush,sans-serif;color:var(--ink)}
+:root{--ink:#562c1f;--cream:#fff4d5;--unit:min(1vh,1.8vw);font-family:Plush,'Be Vietnam Pro','Nunito',sans-serif;color:var(--ink)}
 body,html,#game{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#83dccc}
 #game{position:relative;touch-action:none;isolation:isolate}
 #game.expanded{position:fixed;inset:0;z-index:9999;width:100vw;height:100dvh}
@@ -56,7 +56,17 @@ h1 img{display:block;width:100%}
 .primary:before{opacity:.67}
 .primary:after{inset:.112em;border:.05em dashed #ffcb96}
 .primary svg{width:.81em;height:.81em;filter:drop-shadow(0 .05em 0 #b62716)}
-#start{position:absolute;top:85%;left:50%;transform:translateX(-50%);animation:pulse 3s infinite}
+#start{position:absolute;top:84%;left:50%;transform:translateX(-50%);animation:pulse 3s infinite}
+#credits{position:absolute;left:50%;bottom:max(1.4vh,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;white-space:nowrap;text-align:center;color:#fff8dd;font:800 clamp(10px,1.55vh,16px) 'Be Vietnam Pro','Nunito',sans-serif;text-shadow:0 1px 2px #3c231a,0 0 6px #3c231a99;pointer-events:none}
+#credits b{font-weight:900;color:#fff2b8}
+#game:not(.home) #credits{display:none}
+#intro{position:absolute;inset:0;display:grid;place-items:center;z-index:9;background:#32150b99;backdrop-filter:blur(7px);padding:1em}
+#introCard{border-radius:1.25em;padding:1.5em 1.8em;width:min(92%,25em);display:flex;flex-direction:column;align-items:center;gap:.6em;font-size:clamp(15px,2.3vh,23px);text-align:center;animation:pop .23s ease-out}
+#introCard:after{inset:.46em;border-width:2px}
+#introCard h2{font:2em Plush,'Be Vietnam Pro','Nunito',sans-serif;margin:0;color:#c63528}
+#introCard p{font:800 .98em/1.5 'Be Vietnam Pro','Nunito',sans-serif;margin:0}
+#introCard p b{color:#107665}
+#introCard .primary{font-size:1.45em;margin-top:.4em}
 @keyframes pulse{0%,80%,100%{scale:1}88%{scale:1.035}}
 #score{top:2.6%;font-size:8vh}
 #combo,#toast{top:12%;font-size:3.5vh;color:#ffdc53}
@@ -74,7 +84,7 @@ h2{margin:0;font-size:2.28em;font-weight:400}
 #info .runTotals span{white-space:nowrap}
 #info .runTotals .token{vertical-align:-.1em}
 #info b{color:#c63528}
-#info strong{font:2em Plush}
+#info strong{font:2em Plush,'Be Vietnam Pro','Nunito',sans-serif}
 #card .primary{font-size:1.65em}
 .secondary{font-size:1.12em;padding:.55em 1em;margin-top:1.08em}
 @media(max-aspect-ratio:6/5){
@@ -89,8 +99,9 @@ header{inset:max(2vh,env(safe-area-inset-top)) 3vw auto}
 .stat{min-width:1.5em;padding:0 .5em}
 nav,.stats{gap:7px}
 .name{font-size:min(4.55vh,10vw)}
-#start{font-size:min(5.7vh,11vw)}
-.switch{--size:13vw;--dist:38vw}
+  #start{font-size:min(5.7vh,11vw)}
+  #credits{font-size:clamp(8px,2.1vw,11px);bottom:max(1vh,env(safe-area-inset-bottom))}
+  .switch{--size:13vw;--dist:38vw}
 h1{top:9.5%;width:min(44vh,86vw)}
 #landscape{background-size:126vh 100%}
 }
@@ -102,6 +113,7 @@ header{--size:36px}
 #info{margin:.35em 0 .64em}
 #difficulty{width:min(55vh,72vw);height:8.2vh;top:75%;font-size:3.75vh}
 #start{top:86%;font-size:5.6vh}
+#credits{font-size:9px;bottom:max(.6vh,env(safe-area-inset-bottom))}
 }
 @media(min-aspect-ratio:6/5) and (max-aspect-ratio:7/5){#full span{display:none}#full{width:var(--size);padding:0}}
 @media(max-height:700px) and (orientation:portrait){#card{font-size:clamp(12px,2.22vh,15px)}}
@@ -111,7 +123,7 @@ header{--size:36px}
 #info .secondary{margin-bottom:.52em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
-#mend{margin:.66em auto 0;color:#276446;gap:.44em;font:1.17em Plush}
+#mend{margin:.66em auto 0;color:#276446;gap:.44em;font:1.17em Plush,'Be Vietnam Pro','Nunito',sans-serif}
 #mend:disabled{cursor:default;filter:grayscale(.82);opacity:.7;translate:none;scale:1}
 .rescueNote{font-size:.84em}
 

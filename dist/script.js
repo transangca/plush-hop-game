@@ -7,6 +7,13 @@ const {Run,difficulties,rescueCosts} = window.PlushHop.run
 const {openProfiles} = window.PlushHop.profiles
 
 const $=id=>document.getElementById(id)
+if(!localStorage.getItem('plushhop.introSeen')){
+  $('intro').hidden=false
+  $('introOk').onclick=()=>{
+    $('intro').hidden=true
+    try{localStorage.setItem('plushhop.introSeen','1')}catch{}
+  }
+}
 const players=openProfiles(toys,difficulties)
 let player=players.progress[players.active],mode='home'
 const difficulty=()=>difficulties[player.difficulty]
