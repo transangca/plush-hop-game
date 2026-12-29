@@ -1,0 +1,5 @@
+server/data/
+server/*.sqlite
+server/*.sqlite-wal
+server/*.sqlite-shm
+.env

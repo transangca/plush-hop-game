@@ -1,0 +1,32 @@
+:root{font-family:'Segoe UI',system-ui,sans-serif;color:#3d2318;background:#fdf6e7}
+*{box-sizing:border-box}
+body{margin:0}
+.bar{display:flex;justify-content:space-between;align-items:center;background:#562c1f;color:#fff4d5;padding:14px 22px;font-size:15px}
+main{max-width:1120px;margin:24px auto;padding:0 18px}
+.card{background:#fffdf7;border:1px solid #edd8b0;border-radius:14px;padding:20px;box-shadow:0 4px 18px #562c1f10;margin-bottom:16px}
+h1,h2{margin:0 0 14px}
+h1{font-size:24px}h2{font-size:19px}
+label{display:block;margin-bottom:12px;font-size:14px;font-weight:600}
+input,select{display:block;width:100%;padding:9px 11px;margin-top:5px;border:1px solid #d9c098;border-radius:8px;font:inherit;background:#fff}
+.btn{border:0;border-radius:9px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;background:#efe0c3;color:#562c1f}
+.btn.primary{background:#e64a2e;color:#fff}
+.btn.ok{background:#0f8a6a;color:#fff}
+.btn.ghost{background:transparent;color:#562c1f;border:1px solid #d9c098}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fffdf7;border:1px solid #edd8b0;border-radius:12px;padding:14px}
+.stat small{display:block;color:#8a6d5a;font-size:12px}
+.stat b{font-size:22px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button.active{background:#562c1f;color:#fff}
+.muted{color:#866a58;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid #f0e2c8;text-align:left;vertical-align:middle}
+th{color:#866a58;font-weight:700}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.badge.pending{background:#fff1c9;color:#8a5a00}
+.badge.approved{background:#d7f5e9;color:#0b6b52}
+.badge.rejected{background:#ffe1dc;color:#a82e1b}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+@media(max-width:680px){table,thead,tbody,tr,th,td{display:block}thead{display:none}tr{border:1px solid #edd8b0;border-radius:10px;padding:8px;margin-bottom:10px}td{border:0;padding:4px 6px}td:before{content:attr(data-label) ': ';font-weight:700;color:#866a58}}

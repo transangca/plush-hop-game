@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Plush Hop — Quản trị thanh toán</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar">
+  <div><b>🧸 Plush Hop</b> · Quản trị ví &amp; nạp tiền</div>
+  <div id="who"></div>
+</header>
+
+<main id="app">
+  <section id="loginBox" class="card">
+    <h1>Đăng nhập quản trị</h1>
+    <form id="loginForm">
+      <label>Tên đăng nhập <input name="username" autocomplete="username" required></label>
+      <label>Mật khẩu <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit">Đăng nhập</button>
+    </form>
+    <p class="muted" id="loginMsg"></p>
+  </section>
+
+  <section id="dashboard" hidden>
+    <div class="stats" id="stats"></div>
+    <nav class="tabs">
+      <button data-tab="topups" class="active">Lệnh nạp</button>
+      <button data-tab="users">Người chơi &amp; ví</button>
+      <button data-tab="settings">Cấu hình</button>
+      <button data-tab="ledger">Nhật ký</button>
+      <button id="logout" class="ghost">Đăng xuất</button>
+    </nav>
+
+    <section id="tab-topups" class="card">
+      <h2>Duyệt lệnh nạp VietQR / USDT</h2>
+      <p class="muted">Đối chiếu mã giao dịch / hash trước khi duyệt. Chỉ duyệt khi tiền đã về tài khoản thực.</p>
+      <div id="topups"></div>
+    </section>
+
+    <section id="tab-users" class="card" hidden>
+      <h2>Người chơi</h2>
+      <div id="users"></div>
+    </section>
+
+    <section id="tab-settings" class="card" hidden>
+      <h2>Cấu hình thanh toán</h2>
+      <div id="settings"></div>
+      <button class="btn primary" id="saveSettings">Lưu cấu hình</button>
+      <p class="muted" id="settingsMsg"></p>
+    </section>
+
+    <section id="tab-ledger" class="card" hidden>
+      <h2>Nhật ký biến động ví</h2>
+      <div id="ledger"></div>
+    </section>
+  </section>
+</main>
+<script src="admin.js?v=3"></script>
+</body>
+</html>

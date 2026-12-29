@@ -1,0 +1,23 @@
+# walletDialog
+#walletDialog{position:fixed;inset:0;margin:auto;border:0;border-radius:1.25em;padding:0;background:linear-gradient(#fffdf2,#ffe3ac);color:var(--ink);width:min(94vw,640px);max-height:90vh;overflow:auto;box-shadow:0 .1em 0 #ce8a54,0 .2em 0 #834326,0 .35em .6em #32150b66;font-family:Nunito,'Be Vietnam Pro',sans-serif}
+#walletDialog::backdrop{background:#32150b99;backdrop-filter:blur(7px)}
+#walletBody{padding:1em 1.3em 1.3em}
+#walletBody h2{font:800 1.45em 'Be Vietnam Pro',sans-serif;margin:0 0 .5em;color:#b83a26}
+#walletBody .small,#walletNotice{font-size:.82em;color:#7d5b48;line-height:1.5}
+#walletNotice{margin:.4em 1.3em 0;font-weight:800;color:#a53b22;min-height:1.2em}
+#walletBody .balance{font-weight:900;font-size:1.25em;margin-bottom:.6em}
+#walletBody .balance span{font-weight:700;font-size:.68em;color:#7d5b48}
+#walletBody .tabs,#walletBody .methods{display:flex;gap:.4em;flex-wrap:wrap;margin:.6em 0}
+#walletBody .tabs .patch,#walletBody .methods .patch{--size:auto;height:auto;padding:.45em .9em;font-size:.85em;border-radius:999px;background:#fff4d5}
+#walletBody .tabs .patch.active,#walletBody .methods .patch.active{background:linear-gradient(#259e84,#0b715f);color:#fff4d5}
+#walletBody label{display:block;font-weight:800;font-size:.88em;margin:.7em 0}
+#walletBody input{display:block;width:100%;font:inherit;padding:.55em .7em;margin-top:.25em;border:2px solid #d9a36c;border-radius:.6em;background:#fffdf7;color:var(--ink);user-select:text}
+#walletBody .row{display:flex;gap:.5em;flex-wrap:wrap;align-items:center;margin-top:.8em}
+#walletBody .primary,#walletBody .secondary{font-size:.92em;height:auto;min-width:0;padding:.5em 1em;border-radius:999px;text-shadow:none}
+#walletBody .secondary{font-size:.8em;margin-top:0}
+#walletBody .pay{display:flex;gap:1em;align-items:flex-start;margin-top:.9em;padding:.8em;border:2px dashed #d9a36c;border-radius:.8em;background:#fff8e3;line-height:1.6;font-size:.86em;flex-wrap:wrap}
+#walletBody .pay img{width:170px;height:170px;background:#fff;border-radius:.5em}
+#walletBody .addr{display:inline-block;word-break:break-all;background:#fff;border:1px solid #d9a36c;padding:.2em .4em;border-radius:.4em;margin:.2em 0}
+#walletBody table{width:100%;border-collapse:collapse;font-size:.84em}
+#walletBody td{padding:.45em .3em;border-bottom:1px solid #ecd0a3}
+#walletBody code{font-family:ui-monospace,Consolas,monospace;font-size:.9em}

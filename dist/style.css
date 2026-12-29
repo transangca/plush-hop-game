@@ -30,6 +30,9 @@ header .patch{font-size:calc(var(--size)*.54)}
 #help{font-size:calc(var(--size)*.68)}
 #full{padding:0 calc(.34*var(--size));gap:.18em}
 #full span{font-size:.62em}
+#walletBtn{padding:0 calc(.34*var(--size));gap:.18em;font-size:calc(var(--size)*.44);white-space:nowrap;max-width:34vw}
+#walletBalance{overflow:hidden;text-overflow:ellipsis}
+.wallet-close{display:block;margin:0 auto 1em}
 .stat{min-width:calc(var(--size)*1.82);padding:0 .64em 0 .47em;gap:.3em;font-variant-numeric:tabular-nums}
 .stat svg{width:1.2em;height:1.2em;filter:drop-shadow(0 1px 0 #ffffff)}
 .token{width:1em;height:1em;display:inline-block;border-radius:50%;background:radial-gradient(circle,#85451d 18%,transparent 22%) center/50% 50%,#ffc322;border:.08em solid #ffed73;box-shadow:0 0 0 .07em #bf6b21,0 .1em 0 .07em #92432b,inset 0 .09em .09em #d97e12;rotate:18deg}
@@ -94,6 +97,7 @@ header{--size:clamp(38px,6vw,56px)}
 h1{top:9%;width:min(44vh,78vw)}
 #full span{display:none}
 #full{width:var(--size);padding:0}
+#walletBtn{font-size:calc(var(--size)*.36);padding:0 .5em;max-width:26vw}
 #score{top:10%}#combo{top:19%}#toast{top:25%}
 }
 @media(max-width:550px) and (orientation:portrait){
@@ -110,6 +114,8 @@ h1{top:9.5%;width:min(44vh,86vw)}
 @media(max-height:520px) and (orientation:landscape){
 header{--size:36px}
 #full span{display:none}
+#full{width:var(--size);padding:0}
+#walletBtn{font-size:calc(var(--size)*.36);padding:0 .5em;max-width:26vw}
 .switch{--size:11vh;--dist:26vh}
 #card{font-size:3.5vh}
 #info{margin:.35em 0 .64em}
@@ -117,7 +123,7 @@ header{--size:36px}
 #start{top:86%;font-size:5.6vh}
 #credits{font-size:9px;bottom:max(.6vh,env(safe-area-inset-bottom))}
 }
-@media(min-aspect-ratio:6/5) and (max-aspect-ratio:7/5){#full span{display:none}#full{width:var(--size);padding:0}}
+@media(min-aspect-ratio:6/5) and (max-aspect-ratio:7/5){#full span{display:none}#full{width:var(--size);padding:0}#walletBtn{font-size:calc(var(--size)*.36);padding:0 .5em;max-width:26vw}}
 @media(max-height:700px) and (orientation:portrait){#card{font-size:clamp(12px,2.22vh,15px)}}
 @media(max-height:440px) and (orientation:landscape){#card{width:33em}#card h2{font-size:1.8em}#card .primary{font-size:1.4em}}
 @media(max-width:365px){header{--size:33px}.stat{font-size:16px}#hint{font-size:12px}}

@@ -1,0 +1,14 @@
+{
+  "name": "plush-hop-payments",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend ví, nạp tiền VietQR/USDT và quản trị cho Plush Hop",
+  "type": "module",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test server/*.test.js"
+  },
+  "dependencies": {}
+}

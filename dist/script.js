@@ -5,8 +5,10 @@ const {group,Stage} = window.PlushHop.fabric
 const {toy,toys} = window.PlushHop.toys
 const {Run,difficulties,rescueCosts} = window.PlushHop.run
 const {openProfiles} = window.PlushHop.profiles
+const wallet = window.PlushHopWallet
 
 const $=id=>document.getElementById(id)
+wallet.init()
 if(!localStorage.getItem('plushhop.introSeen')){
   const intro=$('intro')
   intro.hidden=false
@@ -213,7 +215,8 @@ function switchMode(next){
   $('picker').inert=!$('curtain').hidden
   document.activeElement?.blur()
 }
-function start(){
+async function start(){
+  if(!await wallet.beforePlay())return
   sfx('start')
   run=new Run(player.plush,events,difficulty())
   run.bestBefore=best()
@@ -232,6 +235,8 @@ function home(){
 }
 $('start').onclick=start
 $('homeBtn').onclick=home
+$('walletBtn').onclick=()=>wallet.open()
+$('walletClose').onclick=()=>wallet.close()
 
 const profileDialog=$('profiles')
 let editingSlot
@@ -411,7 +416,7 @@ function gameFrame(dt){
 
 const directions={ArrowUp:[0,1],KeyW:[0,1],ArrowDown:[0,-1],KeyS:[0,-1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]}
 window.addEventListener('keydown',e=>{
-  if($('profiles').open)return
+  if($('profiles').open||$('walletDialog').open)return
   const k=e.code,dir=directions[k]
   if(e.ctrlKey||e.metaKey||e.altKey)return
   if((k==='Space'||k==='Enter')&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return

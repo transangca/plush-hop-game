@@ -27,9 +27,13 @@ Trang tĩnh thuần HTML/CSS/JavaScript, **không cần build**:
 
 - `src/` — mã nguồn đã Việt hóa (giữ nguyên cấu trúc bản gốc).
 - `dist/` — bản sao dùng để deploy; GitHub Pages lấy nội dung từ thư mục này.
-- `.github/workflows/deploy.yml` — tự động deploy lên GitHub Pages mỗi khi push lên `main`.
+- `server/` — backend ví & thanh toán (Node.js + `node:sqlite`): tài khoản, nạp VietQR/USDT, trừ phí lượt chơi cố định, webhook, test tự động. Xem [server/README.md](server/README.md).
+- `admin/` — giao diện quản trị (`index.html`): duyệt lệnh nạp, quản lý ví người chơi, cấu hình thanh toán, nhật ký biến động. Chỉ hoạt động khi chạy `server/index.js`.
+- `.github/workflows/deploy.yml` — tự động deploy bản tĩnh `dist/` lên GitHub Pages mỗi khi push lên `main`.
 
-Khi sửa `src/`, đồng bộ sang `dist/` rồi push để cập nhật bản chơi.
+Khi sửa `src/`, đồng bộ sang `dist/` rồi push để cập nhật bản chơi. Bản GitHub Pages mở trực tiếp vẫn chơi bình thường ở chế độ không tính phí; để bật nạp tiền và quản trị, chạy `node server/index.js` (xem hướng dẫn trong `server/README.md`).
+
+> **Lưu ý:** việc thu tiền thật để chơi game cần tuân thủ quy định pháp luật hiện hành và chỉ duyệt lệnh nạp khi đã đối chiếu giao dịch thực tế. Hệ thống thiết kế phí cố định, không tăng cược sau thua, không bán lần hồi sinh bằng tiền thật.
 
 ## Liên kết
 

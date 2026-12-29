@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="meadow.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="wallet.css">
 </head>
 <body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -38,6 +39,7 @@
 <div class="patch stat" title="Nút đã thu thập" aria-label="Nút đã thu thập"><i class="token"></i><span id="bank">0</span></div>
 </div>
 <nav>
+<button class="patch" id="walletBtn" aria-haspopup="dialog"><span id="walletBalance">Ví</span></button>
 <button class="patch circle" id="audio" title="Tắt âm thanh" aria-label="Tắt âm thanh"><svg><use href="#sound"/></svg></button>
 <button class="patch circle" id="help" title="Cách chơi" aria-label="Cách chơi">?</button>
 <button class="patch circle" id="pauseBtn" title="Tạm dừng" aria-label="Tạm dừng" hidden><svg><use href="#pause"/></svg></button>
@@ -62,6 +64,11 @@
 <button class="patch secondary" id="introClose" aria-label="Đóng thông báo">Đóng</button>
 </section>
 </div>
+<dialog id="walletDialog" aria-labelledby="walletTitle">
+<div id="walletNotice" role="status"></div>
+<div id="walletBody"><h2 id="walletTitle">Ví &amp; nạp tiền</h2></div>
+<button class="patch secondary wallet-close" id="walletClose" aria-label="Đóng ví">Đóng</button>
+</dialog>
 <div id="hud" hidden>
 <div id="score">0</div>
 <div id="combo" hidden></div>
@@ -113,6 +120,11 @@
 </div>
 </div>
 </template>
+<dialog id="walletDialog" aria-labelledby="walletTitle">
+<div id="walletNotice" role="status"></div>
+<div id="walletBody"><h2 id="walletTitle">Ví &amp; nạp tiền</h2></div>
+<button class="patch secondary wallet-close" id="walletClose" aria-label="Đóng ví">Đóng</button>
+</dialog>
 </main>
 <script defer src="three.min.js"></script>
 <script defer src="logo.js"></script>
@@ -123,6 +135,7 @@
 <script defer src="scenery.js"></script>
 <script defer src="run.js"></script>
 <script defer src="profiles.js"></script>
-<script defer src="script.js"></script>
+<script defer src="wallet.js?v=7"></script>
+<script defer src="script.js?v=2"></script>
 </body>
 </html>
