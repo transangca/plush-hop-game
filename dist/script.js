@@ -8,11 +8,14 @@ const {openProfiles} = window.PlushHop.profiles
 
 const $=id=>document.getElementById(id)
 if(!localStorage.getItem('plushhop.introSeen')){
-  $('intro').hidden=false
-  $('introOk').onclick=()=>{
-    $('intro').hidden=true
+  const intro=$('intro')
+  intro.hidden=false
+  const closeIntro=()=>{
+    intro.hidden=true
     try{localStorage.setItem('plushhop.introSeen','1')}catch{}
   }
+  $('introOk').onclick=closeIntro
+  $('introClose').onclick=closeIntro
 }
 const players=openProfiles(toys,difficulties)
 let player=players.progress[players.active],mode='home'

@@ -60,13 +60,15 @@ h1 img{display:block;width:100%}
 #credits{position:absolute;left:50%;bottom:max(1.4vh,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;white-space:nowrap;text-align:center;color:#fff8dd;font:800 clamp(10px,1.55vh,16px) 'Be Vietnam Pro','Nunito',sans-serif;text-shadow:0 1px 2px #3c231a,0 0 6px #3c231a99;pointer-events:none}
 #credits b{font-weight:900;color:#fff2b8}
 #game:not(.home) #credits{display:none}
-#intro{position:absolute;inset:0;display:grid;place-items:center;z-index:9;background:#32150b99;backdrop-filter:blur(7px);padding:1em}
+#intro{position:fixed;inset:0;display:grid;place-items:center;z-index:9999;background:#32150b99;backdrop-filter:blur(7px);padding:1em}
+#intro[hidden]{display:none!important}
 #introCard{border-radius:1.25em;padding:1.5em 1.8em;width:min(92%,25em);display:flex;flex-direction:column;align-items:center;gap:.6em;font-size:clamp(15px,2.3vh,23px);text-align:center;animation:pop .23s ease-out}
 #introCard:after{inset:.46em;border-width:2px}
 #introCard h2{font:2em Plush,'Be Vietnam Pro','Nunito',sans-serif;margin:0;color:#c63528}
 #introCard p{font:800 .98em/1.5 'Be Vietnam Pro','Nunito',sans-serif;margin:0}
 #introCard p b{color:#107665}
 #introCard .primary{font-size:1.45em;margin-top:.4em}
+#introCard #introClose{margin-top:.2em;font-size:1em}
 @keyframes pulse{0%,80%,100%{scale:1}88%{scale:1.035}}
 #score{top:2.6%;font-size:8vh}
 #combo,#toast{top:12%;font-size:3.5vh;color:#ffdc53}
