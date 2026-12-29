@@ -24,7 +24,7 @@ function ok(res, label) {
   if (!res.json?.ok) throw new Error(label + ' failed: ' + res.status + ' ' + res.text)
 }
 
-let r = await req('/api/auth/login', 'POST', { username: 'admin', password: 'AdminPass123!' })
+let r = await req('/api/auth/login', 'POST', { username: 'admin', password: process.env.ADMIN_PASSWORD || 'AdminPass123!' })
 ok(r, '1 admin login')
 const adminCookie = sid(r), csrfAdmin = r.json.csrfToken
 console.log('1. ADMIN LOGIN OK')
